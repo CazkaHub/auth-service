@@ -38,4 +38,18 @@ public interface SpringDataRefreshTokenRepository
                     + "WHERE t.tokenFamilyId = :tokenFamilyId AND t.revokedAt IS NULL")
     void revokeFamily(
             @Param("tokenFamilyId") UUID tokenFamilyId, @Param("revokedAt") Instant revokedAt);
+
+    @Modifying
+    @Query(
+            "UPDATE RefreshTokenJpaEntity t SET t.revokedAt = :revokedAt "
+                    + "WHERE t.userId = :userId AND t.revokedAt IS NULL")
+    void revokeAllByUserId(@Param("userId") UUID userId, @Param("revokedAt") Instant revokedAt);
+
+    @Modifying
+    @Query("UPDATE RefreshTokenJpaEntity t SET t.replacedByTokenId = NULL WHERE t.userId = :userId")
+    void clearReplacementLinksByUserId(@Param("userId") UUID userId);
+
+    @Modifying
+    @Query("DELETE FROM RefreshTokenJpaEntity t WHERE t.userId = :userId")
+    void deleteAllByUserId(@Param("userId") UUID userId);
 }

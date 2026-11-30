@@ -14,9 +14,21 @@ public class UserAccount {
 
     @NonNull @ToString.Include private final UUID id;
     @NonNull private final String username;
+    private final String fullName;
     @NonNull private final String passwordHash;
     @NonNull @ToString.Include private final UserRole role;
     @ToString.Include private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
+
+    public UserAccount(
+            @NonNull UUID id,
+            @NonNull String username,
+            @NonNull String passwordHash,
+            @NonNull UserRole role,
+            boolean active,
+            Instant createdAt,
+            Instant updatedAt) {
+        this(id, username, null, passwordHash, role, active, createdAt, updatedAt);
+    }
 }

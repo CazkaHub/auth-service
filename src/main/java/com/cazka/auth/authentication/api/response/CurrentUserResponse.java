@@ -12,8 +12,13 @@ public class CurrentUserResponse {
 
     private final UUID id;
     private final String username;
+    private final String fullName;
     private final UserRole role;
 
     @JsonProperty("isActive")
     private final boolean isActive;
+
+    public CurrentUserResponse(UUID id, String username, UserRole role, boolean isActive) {
+        this(id, username, null, role, isActive);
+    }
 }

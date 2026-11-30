@@ -28,6 +28,9 @@ public class UserJpaEntity {
     @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
+    @Column(name = "full_name", length = 100)
+    private String fullName;
+
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
@@ -43,4 +46,15 @@ public class UserJpaEntity {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    public UserJpaEntity(
+            UUID id,
+            String username,
+            String passwordHash,
+            UserRole role,
+            boolean active,
+            Instant createdAt,
+            Instant updatedAt) {
+        this(id, username, null, passwordHash, role, active, createdAt, updatedAt);
+    }
 }

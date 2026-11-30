@@ -49,6 +49,13 @@ public class SecurityConfiguration {
                                 .hasAnyRole("OWNER", "OPERATOR")
                                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
                                 .hasAnyRole("OWNER", "OPERATOR")
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/v1/auth/me",
+                                        "/api/v1/auth/me/password")
+                                .hasAnyRole("OWNER", "OPERATOR")
+                                .requestMatchers("/api/v1/auth/users", "/api/v1/auth/users/**")
+                                .hasRole("OWNER")
                                 .anyRequest()
                                 .authenticated())
                 .exceptionHandling(ex ->

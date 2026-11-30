@@ -18,6 +18,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS users (
     id            UUID         PRIMARY KEY,
     username      VARCHAR(50)  NOT NULL,
+    full_name     VARCHAR(100),
     password_hash VARCHAR(255) NOT NULL,
     role          VARCHAR(20)  NOT NULL,
     is_active     BOOLEAN      NOT NULL DEFAULT TRUE,

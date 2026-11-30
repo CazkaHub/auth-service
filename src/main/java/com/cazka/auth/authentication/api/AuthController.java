@@ -96,7 +96,11 @@ public class AuthController {
         UserAccount user = getCurrentUserUseCase.execute(principal.getId());
         CurrentUserResponse data =
                 new CurrentUserResponse(
-                        user.getId(), user.getUsername(), user.getRole(), user.isActive());
+                        user.getId(),
+                        user.getUsername(),
+                        user.getFullName(),
+                        user.getRole(),
+                        user.isActive());
         return ResponseEntity.ok(
                 ApiResponse.ok("SUCCESS", "Profil pengguna ditemukan", data, clock.instant()));
     }
