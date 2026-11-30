@@ -16,6 +16,7 @@ import java.security.KeyPair;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class Argon2AndRsaJwtTest {
 
@@ -24,7 +25,9 @@ class Argon2AndRsaJwtTest {
         AuthProperties props = new AuthProperties();
         props.getAuth().getArgon2().setMemoryKb(4096);
         props.getAuth().getArgon2().setIterations(1);
-        Argon2PasswordHasher hasher = new Argon2PasswordHasher(props);
+        Argon2PasswordHasher hasher = new Argon2PasswordHasher();
+        ReflectionTestUtils.setField(hasher, "authProperties", props);
+        hasher.init();
 
         String hash = hasher.hash("StrongPassword123!");
         assertThat(hash).startsWith("$argon2id$");
@@ -37,7 +40,7 @@ class Argon2AndRsaJwtTest {
     void rsaJwtTokenProviderShouldSignVerifyRejectExpiredAndRejectWrongKey() {
         KeyPair keyPair = TestRsaKeySupport.generateRsaKeyPair();
         AuthProperties props = buildJwtProperties(keyPair);
-        RsaJwtTokenProvider provider = new RsaJwtTokenProvider(props);
+        RsaJwtTokenProvider provider = createJwtProvider(props);
 
         UUID userId = UUID.randomUUID();
         AuthenticatedUser user = new AuthenticatedUser(userId, "owner_admin", UserRole.OWNER);
@@ -56,8 +59,7 @@ class Argon2AndRsaJwtTest {
 
         // Wrong verification key must throw UnauthorizedException
         KeyPair otherKeyPair = TestRsaKeySupport.generateRsaKeyPair();
-        RsaJwtTokenProvider otherProvider =
-                new RsaJwtTokenProvider(buildJwtProperties(otherKeyPair));
+        RsaJwtTokenProvider otherProvider = createJwtProvider(buildJwtProperties(otherKeyPair));
         assertThatThrownBy(() -> otherProvider.parseAndValidate(token))
                 .isInstanceOf(UnauthorizedException.class);
     }
@@ -72,6 +74,13 @@ class Argon2AndRsaJwtTest {
         String hash = generator.hashToken(token1);
         assertThat(hash).hasSize(64).matches("^[0-9a-f]{64}$");
         assertThat(generator.hashToken(token1)).isEqualTo(hash);
+    }
+
+    private RsaJwtTokenProvider createJwtProvider(AuthProperties props) {
+        RsaJwtTokenProvider provider = new RsaJwtTokenProvider();
+        ReflectionTestUtils.setField(provider, "authProperties", props);
+        provider.init();
+        return provider;
     }
 
     private AuthProperties buildJwtProperties(KeyPair keyPair) {

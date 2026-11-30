@@ -32,8 +32,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class AuthUseCasesUnitTest {
@@ -49,46 +51,32 @@ class AuthUseCasesUnitTest {
     @Mock private RefreshTokenFamilyRevoker familyRevoker;
     @Mock private AuthenticationAuditService auditService;
 
+    @InjectMocks private LoginUserUseCase loginUseCase;
+    @InjectMocks private RefreshAccessTokenUseCase refreshUseCase;
+    @InjectMocks private LogoutUserUseCase logoutUseCase;
+    @InjectMocks private GetCurrentUserUseCase getCurrentUserUseCase;
+
     private SimpleMeterRegistry meterRegistry;
-    private LoginUserUseCase loginUseCase;
-    private RefreshAccessTokenUseCase refreshUseCase;
-    private LogoutUserUseCase logoutUseCase;
-    private GetCurrentUserUseCase getCurrentUserUseCase;
 
     @BeforeEach
     void setUp() {
         AuthProperties authProperties = new AuthProperties();
         meterRegistry = new SimpleMeterRegistry();
-        AuthServiceMetrics metrics = new AuthServiceMetrics(meterRegistry);
-        loginUseCase =
-                new LoginUserUseCase(
-                        userRepository,
-                        passwordHasher,
-                        accessTokenProvider,
-                        refreshTokenGenerator,
-                        refreshTokenRepository,
-                        auditService,
-                        authProperties,
-                        metrics,
-                        clock);
-        refreshUseCase =
-                new RefreshAccessTokenUseCase(
-                        refreshTokenGenerator,
-                        refreshTokenRepository,
-                        familyRevoker,
-                        userRepository,
-                        accessTokenProvider,
-                        authProperties,
-                        metrics,
-                        clock);
-        logoutUseCase =
-                new LogoutUserUseCase(
-                        refreshTokenGenerator,
-                        refreshTokenRepository,
-                        auditService,
-                        metrics,
-                        clock);
-        getCurrentUserUseCase = new GetCurrentUserUseCase(userRepository, metrics);
+        AuthServiceMetrics metrics = new AuthServiceMetrics();
+        ReflectionTestUtils.setField(metrics, "registry", meterRegistry);
+
+        ReflectionTestUtils.setField(loginUseCase, "authProperties", authProperties);
+        ReflectionTestUtils.setField(loginUseCase, "metrics", metrics);
+        ReflectionTestUtils.setField(loginUseCase, "clock", clock);
+
+        ReflectionTestUtils.setField(refreshUseCase, "authProperties", authProperties);
+        ReflectionTestUtils.setField(refreshUseCase, "metrics", metrics);
+        ReflectionTestUtils.setField(refreshUseCase, "clock", clock);
+
+        ReflectionTestUtils.setField(logoutUseCase, "metrics", metrics);
+        ReflectionTestUtils.setField(logoutUseCase, "clock", clock);
+
+        ReflectionTestUtils.setField(getCurrentUserUseCase, "metrics", metrics);
     }
 
     @Test

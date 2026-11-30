@@ -8,10 +8,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -27,22 +27,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * probes do not pollute authentication access logs or request metrics. Request and response
  * payloads, passwords, tokens, and {@code Authorization} headers are never logged.
  */
+@Slf4j
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class AuthRequestLoggingFilter extends OncePerRequestFilter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AuthRequestLoggingFilter.class);
-
     public static final String HEADER_REQUEST_ID = "X-Request-Id";
     private static final String HEADER_FORWARDED_FOR = "X-Forwarded-For";
 
-    private final AuthServiceMetrics metrics;
-    private final AuthProperties authProperties;
-
-    public AuthRequestLoggingFilter(AuthServiceMetrics metrics, AuthProperties authProperties) {
-        this.metrics = metrics;
-        this.authProperties = authProperties;
-    }
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private AuthProperties authProperties;
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
@@ -113,7 +107,7 @@ public class AuthRequestLoggingFilter extends OncePerRequestFilter {
             Duration duration,
             Throwable failure) {
         if (failure != null || status >= 500) {
-            LOGGER.error(
+            log.error(
                     "Auth request completed method={} path={} operation={} clientIp={} status={} outcome={} durationMs={}",
                     method,
                     path,
@@ -124,7 +118,7 @@ public class AuthRequestLoggingFilter extends OncePerRequestFilter {
                     duration.toMillis(),
                     failure);
         } else if (status >= 400) {
-            LOGGER.warn(
+            log.warn(
                     "Auth request completed method={} path={} operation={} clientIp={} status={} outcome={} durationMs={}",
                     method,
                     path,
@@ -134,7 +128,7 @@ public class AuthRequestLoggingFilter extends OncePerRequestFilter {
                     outcome,
                     duration.toMillis());
         } else {
-            LOGGER.info(
+            log.info(
                     "Auth request completed method={} path={} operation={} clientIp={} status={} outcome={} durationMs={}",
                     method,
                     path,

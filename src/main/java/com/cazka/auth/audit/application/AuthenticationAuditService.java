@@ -5,6 +5,7 @@ import com.cazka.auth.audit.domain.AuthAuditLogRepository;
 import com.cazka.auth.audit.domain.AuthenticationAuditEvent;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,11 +13,7 @@ public class AuthenticationAuditService {
 
     private static final int MAX_IP_LENGTH = 45;
 
-    private final AuthAuditLogRepository auditLogRepository;
-
-    public AuthenticationAuditService(AuthAuditLogRepository auditLogRepository) {
-        this.auditLogRepository = auditLogRepository;
-    }
+    @Autowired private AuthAuditLogRepository auditLogRepository;
 
     public void recordLogin(UUID userId, String ipAddress, Instant occurredAt) {
         record(userId, AuthAuditAction.LOGIN, null, ipAddress, occurredAt);

@@ -1,5 +1,8 @@
 package com.cazka.auth.authentication.domain.exception;
 
+import lombok.Getter;
+
+@Getter
 public class RateLimitExceededException extends AuthException {
 
     private final long retryAfterSeconds;
@@ -10,9 +13,5 @@ public class RateLimitExceededException extends AuthException {
                 429,
                 "Terlalu banyak percobaan login. Silakan coba lagi nanti");
         this.retryAfterSeconds = retryAfterSeconds;
-    }
-
-    public long getRetryAfterSeconds() {
-        return retryAfterSeconds;
     }
 }

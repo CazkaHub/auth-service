@@ -13,9 +13,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -25,26 +25,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
+@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final AccessTokenProvider accessTokenProvider;
     private final ObjectMapper objectMapper;
     private final AuthServiceMetrics metrics;
     private final Clock clock;
-
-    public JwtAuthenticationFilter(
-            AccessTokenProvider accessTokenProvider,
-            ObjectMapper objectMapper,
-            AuthServiceMetrics metrics,
-            Clock clock) {
-        this.accessTokenProvider = accessTokenProvider;
-        this.objectMapper = objectMapper;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {

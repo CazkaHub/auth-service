@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.Instant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,30 +36,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    private final LoginUserUseCase loginUserUseCase;
-    private final RefreshAccessTokenUseCase refreshAccessTokenUseCase;
-    private final LogoutUserUseCase logoutUserUseCase;
-    private final GetCurrentUserUseCase getCurrentUserUseCase;
-    private final LoginRateLimiter loginRateLimiter;
-    private final AuthProperties authProperties;
-    private final Clock clock;
-
-    public AuthController(
-            LoginUserUseCase loginUserUseCase,
-            RefreshAccessTokenUseCase refreshAccessTokenUseCase,
-            LogoutUserUseCase logoutUserUseCase,
-            GetCurrentUserUseCase getCurrentUserUseCase,
-            LoginRateLimiter loginRateLimiter,
-            AuthProperties authProperties,
-            Clock clock) {
-        this.loginUserUseCase = loginUserUseCase;
-        this.refreshAccessTokenUseCase = refreshAccessTokenUseCase;
-        this.logoutUserUseCase = logoutUserUseCase;
-        this.getCurrentUserUseCase = getCurrentUserUseCase;
-        this.loginRateLimiter = loginRateLimiter;
-        this.authProperties = authProperties;
-        this.clock = clock;
-    }
+    @Autowired private LoginUserUseCase loginUserUseCase;
+    @Autowired private RefreshAccessTokenUseCase refreshAccessTokenUseCase;
+    @Autowired private LogoutUserUseCase logoutUserUseCase;
+    @Autowired private GetCurrentUserUseCase getCurrentUserUseCase;
+    @Autowired private LoginRateLimiter loginRateLimiter;
+    @Autowired private AuthProperties authProperties;
+    @Autowired private Clock clock;
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(

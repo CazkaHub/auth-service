@@ -1,5 +1,8 @@
 package com.cazka.auth.authentication.domain.exception;
 
+import lombok.Getter;
+
+@Getter
 public abstract class AuthException extends RuntimeException {
 
     private final String errorCode;
@@ -9,13 +12,5 @@ public abstract class AuthException extends RuntimeException {
         super(message);
         this.errorCode = errorCode;
         this.httpStatus = httpStatus;
-    }
-
-    public String getErrorCode() {
-        return errorCode;
-    }
-
-    public int getHttpStatus() {
-        return httpStatus;
     }
 }

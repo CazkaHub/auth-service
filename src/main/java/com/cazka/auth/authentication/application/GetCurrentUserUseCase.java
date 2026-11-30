@@ -6,25 +6,20 @@ import com.cazka.auth.user.domain.UserAccount;
 import com.cazka.auth.user.domain.UserRepository;
 import java.time.Duration;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class GetCurrentUserUseCase {
 
-    private static final Logger log = LoggerFactory.getLogger(GetCurrentUserUseCase.class);
     private static final String OPERATION = "CURRENT_USER_LOOKUP";
 
-    private final UserRepository userRepository;
-    private final AuthServiceMetrics metrics;
-
-    public GetCurrentUserUseCase(UserRepository userRepository, AuthServiceMetrics metrics) {
-        this.userRepository = userRepository;
-        this.metrics = metrics;
-    }
+    @Autowired private UserRepository userRepository;
+    @Autowired private AuthServiceMetrics metrics;
 
     @Transactional(readOnly = true)
     public UserAccount execute(UUID userId) {

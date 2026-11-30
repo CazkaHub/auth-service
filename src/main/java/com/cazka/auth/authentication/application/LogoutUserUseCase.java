@@ -10,36 +10,23 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class LogoutUserUseCase {
 
-    private static final Logger log = LoggerFactory.getLogger(LogoutUserUseCase.class);
     private static final String OPERATION = "USER_LOGOUT";
 
-    private final RefreshTokenGenerator refreshTokenGenerator;
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final AuthenticationAuditService auditService;
-    private final AuthServiceMetrics metrics;
-    private final Clock clock;
-
-    public LogoutUserUseCase(
-            RefreshTokenGenerator refreshTokenGenerator,
-            RefreshTokenRepository refreshTokenRepository,
-            AuthenticationAuditService auditService,
-            AuthServiceMetrics metrics,
-            Clock clock) {
-        this.refreshTokenGenerator = refreshTokenGenerator;
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.auditService = auditService;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
+    @Autowired private RefreshTokenGenerator refreshTokenGenerator;
+    @Autowired private RefreshTokenRepository refreshTokenRepository;
+    @Autowired private AuthenticationAuditService auditService;
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private Clock clock;
 
     @Transactional
     public Instant execute(UUID authenticatedUserId, String rawRefreshToken, String ipAddress) {

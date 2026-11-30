@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -45,11 +46,7 @@ public class AuthServiceMetrics {
     private static final String UNKNOWN = "unknown";
     private static final String NONE = "none";
 
-    private final MeterRegistry registry;
-
-    public AuthServiceMetrics(MeterRegistry registry) {
-        this.registry = registry;
-    }
+    @Autowired private MeterRegistry registry;
 
     public void recordHttpRequest(
             String operation, String method, int status, String outcome, Duration duration) {

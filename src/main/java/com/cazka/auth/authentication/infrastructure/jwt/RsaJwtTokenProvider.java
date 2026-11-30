@@ -14,6 +14,7 @@ import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import jakarta.annotation.PostConstruct;
 import java.security.KeyFactory;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -24,6 +25,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -32,12 +34,15 @@ public class RsaJwtTokenProvider implements AccessTokenProvider {
     private static final String CLAIM_USERNAME = "username";
     private static final String CLAIM_ROLE = "role";
 
-    private final RSAPrivateKey privateKey;
-    private final RSAPublicKey publicKey;
-    private final String issuer;
-    private final long accessTokenTtlSeconds;
+    @Autowired private AuthProperties authProperties;
 
-    public RsaJwtTokenProvider(AuthProperties authProperties) {
+    private RSAPrivateKey privateKey;
+    private RSAPublicKey publicKey;
+    private String issuer;
+    private long accessTokenTtlSeconds;
+
+    @PostConstruct
+    public void init() {
         AuthProperties.Jwt jwt = authProperties.getSecurity().getJwt();
         this.issuer = jwt.getIssuer();
         this.accessTokenTtlSeconds = jwt.getAccessTokenTtlSeconds();

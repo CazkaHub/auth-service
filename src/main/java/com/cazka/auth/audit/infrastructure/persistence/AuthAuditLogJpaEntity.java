@@ -9,9 +9,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "auth_audit_logs")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class AuthAuditLogJpaEntity {
 
     @Id
@@ -33,45 +40,4 @@ public class AuthAuditLogJpaEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
-    protected AuthAuditLogJpaEntity() {}
-
-    public AuthAuditLogJpaEntity(
-            UUID id,
-            UUID userId,
-            AuthAuditAction action,
-            UUID targetId,
-            String ipAddress,
-            Instant createdAt) {
-        this.id = id;
-        this.userId = userId;
-        this.action = action;
-        this.targetId = targetId;
-        this.ipAddress = ipAddress;
-        this.createdAt = createdAt;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public AuthAuditAction getAction() {
-        return action;
-    }
-
-    public UUID getTargetId() {
-        return targetId;
-    }
-
-    public String getIpAddress() {
-        return ipAddress;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

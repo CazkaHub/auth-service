@@ -5,16 +5,13 @@ import com.cazka.auth.authentication.domain.RefreshTokenRecord;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
 
-    private final SpringDataRefreshTokenRepository springDataRepository;
-
-    public RefreshTokenRepositoryAdapter(SpringDataRefreshTokenRepository springDataRepository) {
-        this.springDataRepository = springDataRepository;
-    }
+    @Autowired private SpringDataRefreshTokenRepository springDataRepository;
 
     @Override
     public RefreshTokenRecord save(RefreshTokenRecord record) {

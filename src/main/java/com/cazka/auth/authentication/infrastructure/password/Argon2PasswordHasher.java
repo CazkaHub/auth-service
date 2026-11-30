@@ -2,15 +2,20 @@ package com.cazka.auth.authentication.infrastructure.password;
 
 import com.cazka.auth.authentication.application.port.PasswordHasher;
 import com.cazka.auth.shared.config.AuthProperties;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
 public class Argon2PasswordHasher implements PasswordHasher {
 
-    private final Argon2PasswordEncoder encoder;
+    @Autowired private AuthProperties authProperties;
 
-    public Argon2PasswordHasher(AuthProperties authProperties) {
+    private Argon2PasswordEncoder encoder;
+
+    @PostConstruct
+    public void init() {
         AuthProperties.Argon2 argon2 = authProperties.getAuth().getArgon2();
         this.encoder =
                 new Argon2PasswordEncoder(

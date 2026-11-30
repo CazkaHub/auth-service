@@ -5,6 +5,7 @@ import com.cazka.auth.shared.api.ApiErrorResponse;
 import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,13 +23,13 @@ import tools.jackson.databind.ObjectMapper;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+    @Autowired private AccessTokenProvider accessTokenProvider;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private Clock clock;
+
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            AccessTokenProvider accessTokenProvider,
-            ObjectMapper objectMapper,
-            AuthServiceMetrics metrics,
-            Clock clock) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         JwtAuthenticationFilter jwtFilter =
                 new JwtAuthenticationFilter(accessTokenProvider, objectMapper, metrics, clock);
 

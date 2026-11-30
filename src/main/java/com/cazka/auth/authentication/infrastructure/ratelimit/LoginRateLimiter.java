@@ -8,23 +8,17 @@ import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class LoginRateLimiter {
 
-    private final AuthProperties authProperties;
-    private final AuthServiceMetrics metrics;
-    private final Clock clock;
+    @Autowired private AuthProperties authProperties;
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private Clock clock;
     private final ConcurrentHashMap<String, Deque<Instant>> attemptsByKey =
             new ConcurrentHashMap<>();
-
-    public LoginRateLimiter(
-            AuthProperties authProperties, AuthServiceMetrics metrics, Clock clock) {
-        this.authProperties = authProperties;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
 
     public void checkAndRecordAttempt(String clientIp) {
         AuthProperties.RateLimit config = authProperties.getAuth().getRateLimit();

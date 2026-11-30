@@ -17,48 +17,27 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class LoginUserUseCase {
 
-    private static final Logger log = LoggerFactory.getLogger(LoginUserUseCase.class);
     private static final String OPERATION = "USER_LOGIN";
 
-    private final UserRepository userRepository;
-    private final PasswordHasher passwordHasher;
-    private final AccessTokenProvider accessTokenProvider;
-    private final RefreshTokenGenerator refreshTokenGenerator;
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final AuthenticationAuditService auditService;
-    private final AuthProperties authProperties;
-    private final AuthServiceMetrics metrics;
-    private final Clock clock;
-
-    public LoginUserUseCase(
-            UserRepository userRepository,
-            PasswordHasher passwordHasher,
-            AccessTokenProvider accessTokenProvider,
-            RefreshTokenGenerator refreshTokenGenerator,
-            RefreshTokenRepository refreshTokenRepository,
-            AuthenticationAuditService auditService,
-            AuthProperties authProperties,
-            AuthServiceMetrics metrics,
-            Clock clock) {
-        this.userRepository = userRepository;
-        this.passwordHasher = passwordHasher;
-        this.accessTokenProvider = accessTokenProvider;
-        this.refreshTokenGenerator = refreshTokenGenerator;
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.auditService = auditService;
-        this.authProperties = authProperties;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
+    @Autowired private UserRepository userRepository;
+    @Autowired private PasswordHasher passwordHasher;
+    @Autowired private AccessTokenProvider accessTokenProvider;
+    @Autowired private RefreshTokenGenerator refreshTokenGenerator;
+    @Autowired private RefreshTokenRepository refreshTokenRepository;
+    @Autowired private AuthenticationAuditService auditService;
+    @Autowired private AuthProperties authProperties;
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private Clock clock;
 
     @Transactional
     public LoginResult execute(String username, String password, String ipAddress) {

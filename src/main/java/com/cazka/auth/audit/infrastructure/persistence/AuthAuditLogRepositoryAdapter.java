@@ -2,16 +2,13 @@ package com.cazka.auth.audit.infrastructure.persistence;
 
 import com.cazka.auth.audit.domain.AuthAuditLogRepository;
 import com.cazka.auth.audit.domain.AuthenticationAuditEvent;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class AuthAuditLogRepositoryAdapter implements AuthAuditLogRepository {
 
-    private final SpringDataAuthAuditLogRepository springDataRepository;
-
-    public AuthAuditLogRepositoryAdapter(SpringDataAuthAuditLogRepository springDataRepository) {
-        this.springDataRepository = springDataRepository;
-    }
+    @Autowired private SpringDataAuthAuditLogRepository springDataRepository;
 
     @Override
     public void save(AuthenticationAuditEvent event) {

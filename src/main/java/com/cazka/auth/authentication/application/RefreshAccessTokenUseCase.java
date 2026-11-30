@@ -15,45 +15,26 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class RefreshAccessTokenUseCase {
 
-    private static final Logger log = LoggerFactory.getLogger(RefreshAccessTokenUseCase.class);
     private static final String OPERATION = "TOKEN_REFRESH";
 
-    private final RefreshTokenGenerator refreshTokenGenerator;
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final RefreshTokenFamilyRevoker familyRevoker;
-    private final UserRepository userRepository;
-    private final AccessTokenProvider accessTokenProvider;
-    private final AuthProperties authProperties;
-    private final AuthServiceMetrics metrics;
-    private final Clock clock;
-
-    public RefreshAccessTokenUseCase(
-            RefreshTokenGenerator refreshTokenGenerator,
-            RefreshTokenRepository refreshTokenRepository,
-            RefreshTokenFamilyRevoker familyRevoker,
-            UserRepository userRepository,
-            AccessTokenProvider accessTokenProvider,
-            AuthProperties authProperties,
-            AuthServiceMetrics metrics,
-            Clock clock) {
-        this.refreshTokenGenerator = refreshTokenGenerator;
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.familyRevoker = familyRevoker;
-        this.userRepository = userRepository;
-        this.accessTokenProvider = accessTokenProvider;
-        this.authProperties = authProperties;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
+    @Autowired private RefreshTokenGenerator refreshTokenGenerator;
+    @Autowired private RefreshTokenRepository refreshTokenRepository;
+    @Autowired private RefreshTokenFamilyRevoker familyRevoker;
+    @Autowired private UserRepository userRepository;
+    @Autowired private AccessTokenProvider accessTokenProvider;
+    @Autowired private AuthProperties authProperties;
+    @Autowired private AuthServiceMetrics metrics;
+    @Autowired private Clock clock;
 
     @Transactional(noRollbackFor = AuthException.class)
     public RefreshResult execute(String rawRefreshToken) {
