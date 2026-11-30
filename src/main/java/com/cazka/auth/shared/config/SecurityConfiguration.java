@@ -2,6 +2,7 @@ package com.cazka.auth.shared.config;
 
 import com.cazka.auth.authentication.application.port.AccessTokenProvider;
 import com.cazka.auth.shared.api.ApiErrorResponse;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -26,9 +27,10 @@ public class SecurityConfiguration {
             HttpSecurity http,
             AccessTokenProvider accessTokenProvider,
             ObjectMapper objectMapper,
+            AuthServiceMetrics metrics,
             Clock clock) {
         JwtAuthenticationFilter jwtFilter =
-                new JwtAuthenticationFilter(accessTokenProvider, objectMapper, clock);
+                new JwtAuthenticationFilter(accessTokenProvider, objectMapper, metrics, clock);
 
         return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(

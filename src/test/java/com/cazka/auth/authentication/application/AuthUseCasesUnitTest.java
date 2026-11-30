@@ -19,9 +19,11 @@ import com.cazka.auth.authentication.domain.exception.RefreshTokenExpiredExcepti
 import com.cazka.auth.authentication.domain.exception.UnauthorizedException;
 import com.cazka.auth.authentication.domain.exception.UserNotFoundException;
 import com.cazka.auth.shared.config.AuthProperties;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import com.cazka.auth.user.domain.UserAccount;
 import com.cazka.auth.user.domain.UserRepository;
 import com.cazka.auth.user.domain.UserRole;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -47,6 +49,7 @@ class AuthUseCasesUnitTest {
     @Mock private RefreshTokenFamilyRevoker familyRevoker;
     @Mock private AuthenticationAuditService auditService;
 
+    private SimpleMeterRegistry meterRegistry;
     private LoginUserUseCase loginUseCase;
     private RefreshAccessTokenUseCase refreshUseCase;
     private LogoutUserUseCase logoutUseCase;
@@ -55,6 +58,8 @@ class AuthUseCasesUnitTest {
     @BeforeEach
     void setUp() {
         AuthProperties authProperties = new AuthProperties();
+        meterRegistry = new SimpleMeterRegistry();
+        AuthServiceMetrics metrics = new AuthServiceMetrics(meterRegistry);
         loginUseCase =
                 new LoginUserUseCase(
                         userRepository,
@@ -64,6 +69,7 @@ class AuthUseCasesUnitTest {
                         refreshTokenRepository,
                         auditService,
                         authProperties,
+                        metrics,
                         clock);
         refreshUseCase =
                 new RefreshAccessTokenUseCase(
@@ -73,11 +79,16 @@ class AuthUseCasesUnitTest {
                         userRepository,
                         accessTokenProvider,
                         authProperties,
+                        metrics,
                         clock);
         logoutUseCase =
                 new LogoutUserUseCase(
-                        refreshTokenGenerator, refreshTokenRepository, auditService, clock);
-        getCurrentUserUseCase = new GetCurrentUserUseCase(userRepository);
+                        refreshTokenGenerator,
+                        refreshTokenRepository,
+                        auditService,
+                        metrics,
+                        clock);
+        getCurrentUserUseCase = new GetCurrentUserUseCase(userRepository, metrics);
     }
 
     @Test

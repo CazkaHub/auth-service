@@ -30,7 +30,7 @@ COPY --from=builder --chown=cazka:cazka /workspace/extracted/spring-boot-loader/
 COPY --from=builder --chown=cazka:cazka /workspace/extracted/snapshot-dependencies/ ./
 COPY --from=builder --chown=cazka:cazka /workspace/extracted/application/ ./
 
-ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
+ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom -Duser.timezone=Asia/Jakarta"
 
 USER cazka:cazka
 

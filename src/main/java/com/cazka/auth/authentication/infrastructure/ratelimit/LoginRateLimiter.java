@@ -2,6 +2,7 @@ package com.cazka.auth.authentication.infrastructure.ratelimit;
 
 import com.cazka.auth.authentication.domain.exception.RateLimitExceededException;
 import com.cazka.auth.shared.config.AuthProperties;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -13,12 +14,15 @@ import org.springframework.stereotype.Component;
 public class LoginRateLimiter {
 
     private final AuthProperties authProperties;
+    private final AuthServiceMetrics metrics;
     private final Clock clock;
     private final ConcurrentHashMap<String, Deque<Instant>> attemptsByKey =
             new ConcurrentHashMap<>();
 
-    public LoginRateLimiter(AuthProperties authProperties, Clock clock) {
+    public LoginRateLimiter(
+            AuthProperties authProperties, AuthServiceMetrics metrics, Clock clock) {
         this.authProperties = authProperties;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -50,6 +54,7 @@ public class LoginRateLimiter {
                                         oldest.plusSeconds(windowSeconds).getEpochSecond()
                                                 - now.getEpochSecond())
                                 : windowSeconds;
+                metrics.recordRateLimitRejected();
                 throw new RateLimitExceededException(retryAfter);
             }
             timestamps.addLast(now);

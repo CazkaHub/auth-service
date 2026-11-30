@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: auth-service
   config:
     import: ""
   cloud:
@@ -23,6 +25,10 @@ spring:
           time_zone: UTC
 
 cazka:
+  environment: development
+  logging:
+    json:
+      enabled: ${CAZKA_LOG_JSON_ENABLED:true}
   security:
     jwt:
       algorithm: RS256
@@ -39,7 +45,18 @@ cazka:
     trust-forwarded-headers: false
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
   otlp:
     metrics:
       export:
         enabled: false
+  tracing:
+    enabled: false

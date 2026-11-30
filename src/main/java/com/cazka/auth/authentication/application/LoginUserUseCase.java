@@ -10,9 +10,11 @@ import com.cazka.auth.authentication.domain.RefreshTokenRecord;
 import com.cazka.auth.authentication.domain.exception.AccountInactiveException;
 import com.cazka.auth.authentication.domain.exception.InvalidCredentialsException;
 import com.cazka.auth.shared.config.AuthProperties;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import com.cazka.auth.user.domain.UserAccount;
 import com.cazka.auth.user.domain.UserRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -34,6 +36,7 @@ public class LoginUserUseCase {
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthenticationAuditService auditService;
     private final AuthProperties authProperties;
+    private final AuthServiceMetrics metrics;
     private final Clock clock;
 
     public LoginUserUseCase(
@@ -44,6 +47,7 @@ public class LoginUserUseCase {
             RefreshTokenRepository refreshTokenRepository,
             AuthenticationAuditService auditService,
             AuthProperties authProperties,
+            AuthServiceMetrics metrics,
             Clock clock) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
@@ -52,6 +56,7 @@ public class LoginUserUseCase {
         this.refreshTokenRepository = refreshTokenRepository;
         this.auditService = auditService;
         this.authProperties = authProperties;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -99,10 +104,11 @@ public class LoginUserUseCase {
 
             auditService.recordLogin(user.getId(), ipAddress, now);
 
-            long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            MDC.put("durationMs", String.valueOf(durationMs));
+            Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+            MDC.put("durationMs", String.valueOf(duration.toMillis()));
             MDC.put("outcome", "SUCCESS");
             MDC.put("userId", user.getId().toString());
+            metrics.recordOperation(OPERATION, "success", null, duration);
             log.info("Dashboard login completed");
 
             return new LoginResult(
@@ -115,6 +121,15 @@ public class LoginUserUseCase {
                 logRejection(startNanos, ex.getErrorCode(), null);
             }
             throw ex;
+        } catch (AccountInactiveException ex) {
+            throw ex;
+        } catch (RuntimeException ex) {
+            metrics.recordOperation(
+                    OPERATION,
+                    "failure",
+                    "ERR_INTERNAL_SERVER_ERROR",
+                    Duration.ofNanos(System.nanoTime() - startNanos));
+            throw ex;
         } finally {
             MDC.remove("operation");
             MDC.remove("durationMs");
@@ -125,13 +140,14 @@ public class LoginUserUseCase {
     }
 
     private void logRejection(long startNanos, String errorCode, UUID userId) {
-        long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-        MDC.put("durationMs", String.valueOf(durationMs));
+        Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+        MDC.put("durationMs", String.valueOf(duration.toMillis()));
         MDC.put("outcome", "REJECTED");
         MDC.put("errorCode", errorCode);
         if (userId != null) {
             MDC.put("userId", userId.toString());
         }
+        metrics.recordOperation(OPERATION, "rejected", errorCode, duration);
         log.warn("Dashboard login rejected");
     }
 }

@@ -5,7 +5,9 @@ import com.cazka.auth.authentication.application.port.RefreshTokenGenerator;
 import com.cazka.auth.authentication.application.port.RefreshTokenRepository;
 import com.cazka.auth.authentication.domain.RefreshTokenRecord;
 import com.cazka.auth.authentication.domain.exception.UnauthorizedException;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -23,16 +25,19 @@ public class LogoutUserUseCase {
     private final RefreshTokenGenerator refreshTokenGenerator;
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthenticationAuditService auditService;
+    private final AuthServiceMetrics metrics;
     private final Clock clock;
 
     public LogoutUserUseCase(
             RefreshTokenGenerator refreshTokenGenerator,
             RefreshTokenRepository refreshTokenRepository,
             AuthenticationAuditService auditService,
+            AuthServiceMetrics metrics,
             Clock clock) {
         this.refreshTokenGenerator = refreshTokenGenerator;
         this.refreshTokenRepository = refreshTokenRepository;
         this.auditService = auditService;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -56,19 +61,28 @@ public class LogoutUserUseCase {
             refreshTokenRepository.revokeFamily(tokenRecord.getTokenFamilyId(), now);
             auditService.recordLogout(authenticatedUserId, ipAddress, now);
 
-            long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            MDC.put("durationMs", String.valueOf(durationMs));
+            Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+            MDC.put("durationMs", String.valueOf(duration.toMillis()));
             MDC.put("outcome", "SUCCESS");
             MDC.put("userId", authenticatedUserId.toString());
+            metrics.recordOperation(OPERATION, "success", null, duration);
             log.info("Dashboard logout completed");
 
             return now;
         } catch (UnauthorizedException ex) {
-            long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            MDC.put("durationMs", String.valueOf(durationMs));
+            Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+            MDC.put("durationMs", String.valueOf(duration.toMillis()));
             MDC.put("outcome", "REJECTED");
             MDC.put("errorCode", ex.getErrorCode());
+            metrics.recordOperation(OPERATION, "rejected", ex.getErrorCode(), duration);
             log.warn("Dashboard logout rejected");
+            throw ex;
+        } catch (RuntimeException ex) {
+            metrics.recordOperation(
+                    OPERATION,
+                    "failure",
+                    "ERR_INTERNAL_SERVER_ERROR",
+                    Duration.ofNanos(System.nanoTime() - startNanos));
             throw ex;
         } finally {
             MDC.remove("operation");

@@ -4,6 +4,7 @@ import com.cazka.auth.authentication.application.port.AccessTokenProvider;
 import com.cazka.auth.authentication.domain.AuthenticatedUser;
 import com.cazka.auth.authentication.domain.exception.AuthException;
 import com.cazka.auth.shared.api.ApiErrorResponse;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,12 +32,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final AccessTokenProvider accessTokenProvider;
     private final ObjectMapper objectMapper;
+    private final AuthServiceMetrics metrics;
     private final Clock clock;
 
     public JwtAuthenticationFilter(
-            AccessTokenProvider accessTokenProvider, ObjectMapper objectMapper, Clock clock) {
+            AccessTokenProvider accessTokenProvider,
+            ObjectMapper objectMapper,
+            AuthServiceMetrics metrics,
+            Clock clock) {
         this.accessTokenProvider = accessTokenProvider;
         this.objectMapper = objectMapper;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -75,6 +81,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void logTokenFailure(String errorCode) {
+        metrics.recordTokenValidationRejected(errorCode);
         MDC.put("operation", "TOKEN_VALIDATE");
         MDC.put("outcome", "REJECTED");
         MDC.put("errorCode", errorCode);

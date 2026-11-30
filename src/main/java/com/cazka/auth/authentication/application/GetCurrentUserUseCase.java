@@ -1,8 +1,10 @@
 package com.cazka.auth.authentication.application;
 
 import com.cazka.auth.authentication.domain.exception.UserNotFoundException;
+import com.cazka.auth.shared.observability.AuthServiceMetrics;
 import com.cazka.auth.user.domain.UserAccount;
 import com.cazka.auth.user.domain.UserRepository;
+import java.time.Duration;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,9 +19,11 @@ public class GetCurrentUserUseCase {
     private static final String OPERATION = "CURRENT_USER_LOOKUP";
 
     private final UserRepository userRepository;
+    private final AuthServiceMetrics metrics;
 
-    public GetCurrentUserUseCase(UserRepository userRepository) {
+    public GetCurrentUserUseCase(UserRepository userRepository, AuthServiceMetrics metrics) {
         this.userRepository = userRepository;
+        this.metrics = metrics;
     }
 
     @Transactional(readOnly = true)
@@ -30,19 +34,28 @@ public class GetCurrentUserUseCase {
             UserAccount user =
                     userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
 
-            long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            MDC.put("durationMs", String.valueOf(durationMs));
+            Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+            MDC.put("durationMs", String.valueOf(duration.toMillis()));
             MDC.put("outcome", "SUCCESS");
             MDC.put("userId", user.getId().toString());
+            metrics.recordOperation(OPERATION, "success", null, duration);
             log.debug("Current user profile resolved");
 
             return user;
         } catch (UserNotFoundException ex) {
-            long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            MDC.put("durationMs", String.valueOf(durationMs));
+            Duration duration = Duration.ofNanos(System.nanoTime() - startNanos);
+            MDC.put("durationMs", String.valueOf(duration.toMillis()));
             MDC.put("outcome", "REJECTED");
             MDC.put("errorCode", ex.getErrorCode());
+            metrics.recordOperation(OPERATION, "rejected", ex.getErrorCode(), duration);
             log.warn("Current user profile not found");
+            throw ex;
+        } catch (RuntimeException ex) {
+            metrics.recordOperation(
+                    OPERATION,
+                    "failure",
+                    "ERR_INTERNAL_SERVER_ERROR",
+                    Duration.ofNanos(System.nanoTime() - startNanos));
             throw ex;
         } finally {
             MDC.remove("operation");
