@@ -7,7 +7,6 @@ CAZKA Auth Service does **not** use Flyway, Liquibase, or automatic Hibernate DD
 | Script | Purpose |
 |---|---|
 | `001__initial_auth_schema.sql` | Creates the `users`, `auth_audit_logs`, and `auth_refresh_tokens` tables, constraints, and indexes in the `cazka` PostgreSQL 18 database. |
-| `002__seed_initial_owner_template.sql` | Manual bootstrap template for inserting the initial `OWNER` account with an offline-generated Argon2id password hash (contains placeholders only; never commit real credentials or hashes). |
 
 ## Execution Procedure
 

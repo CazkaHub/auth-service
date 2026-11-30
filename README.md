@@ -144,7 +144,7 @@ Alongside standard JVM and Spring Boot HTTP metrics (`http.server.requests`), Au
 Auth Service uses the shared PostgreSQL 18 `cazka` database with `spring.jpa.hibernate.ddl-auto: validate` and intentionally does **not** use Flyway, Liquibase, or automatic DDL.
 
 - Initial schema: [`src/main/resources/db/manual/001__initial_auth_schema.sql`](./src/main/resources/db/manual/001__initial_auth_schema.sql)
-- Initial `OWNER` seed template: [`src/main/resources/db/manual/002__seed_initial_owner_template.sql`](./src/main/resources/db/manual/002__seed_initial_owner_template.sql)
+- Development owner seed: [`../seed-development.sql`](../seed-development.sql), loaded only when Docker creates a new PostgreSQL volume.
 - Migration procedure: [`src/main/resources/db/manual/README.md`](./src/main/resources/db/manual/README.md)
 - Execution record: [`src/main/resources/db/manual/MANUAL_MIGRATION_LOG.md`](./src/main/resources/db/manual/MANUAL_MIGRATION_LOG.md)
 
